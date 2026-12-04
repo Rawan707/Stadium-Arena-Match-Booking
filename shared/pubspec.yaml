@@ -1,0 +1,6 @@
+name: stadium_shared
+description: Shared models and constants for Stadium Arena Match Booking.
+version: 1.0.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"

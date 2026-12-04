@@ -1,0 +1,16 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {
+      "name": "stadium_shared",
+      "rootUri": "../",
+      "packageUri": "lib/",
+      "languageVersion": "3.0"
+    }
+  ],
+  "generator": "pub",
+  "generatorVersion": "3.14.0",
+  "flutterRoot": "file:///D:/Downloads/Flutter_SDK/flutter",
+  "flutterVersion": "3.50.1",
+  "pubCache": "file:///C:/Users/Rouna/AppData/Local/Pub/Cache"
+}

@@ -197,6 +197,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.12.2"
+  stadium_shared:
+    dependency: "direct main"
+    description:
+      path: "../shared"
+      relative: true
+    source: path
+    version: "1.0.0"
   stream_channel:
     dependency: transitive
     description:

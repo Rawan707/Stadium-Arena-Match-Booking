@@ -1,3 +1,5 @@
+import '../constants/app_constants.dart';
+
 class ShowModel {
   final String id;
   final String title;
@@ -5,7 +7,9 @@ class ShowModel {
   final String imageUrl;
   final DateTime showDate;
   final DateTime createdAt;
-  final int numberOfSeats;
+  final DateTime? updatedAt;
+  final bool isActive;
+  final int totalSeats;
 
   ShowModel({
     required this.id,
@@ -14,7 +18,9 @@ class ShowModel {
     required this.imageUrl,
     required this.showDate,
     required this.createdAt,
-    this.numberOfSeats = 47,
+    this.updatedAt,
+    this.isActive = true,
+    this.totalSeats = AppConstants.totalSeats,
   });
 
   Map<String, dynamic> toMap() {
@@ -22,24 +28,27 @@ class ShowModel {
       'title': title,
       'description': description,
       'imageUrl': imageUrl,
-      'showDate': showDate,
+      'showDate': showDate,      // Firestore converts DateTime to Timestamp
       'createdAt': createdAt,
-      'numberOfSeats': numberOfSeats,
+      'updatedAt': updatedAt ?? DateTime.now(),
+      'isActive': isActive,
+      'totalSeats': totalSeats,
     };
   }
 
-  factory ShowModel.fromMap(
-    String id,
-    Map<String, dynamic> map,
-  ) {
+  factory ShowModel.fromMap(String id, Map<String, dynamic> map) {
     return ShowModel(
       id: id,
-      title: map['title'],
-      description: map['description'],
-      imageUrl: map['imageUrl'],
+      title: map['title'] ?? '',
+      description: map['description'] ?? '',
+      imageUrl: map['imageUrl'] ?? '',
       showDate: (map['showDate'] as dynamic).toDate(),
       createdAt: (map['createdAt'] as dynamic).toDate(),
-      numberOfSeats: map['numberOfSeats'] ?? 47,
+      updatedAt: map['updatedAt'] == null
+          ? null
+          : (map['updatedAt'] as dynamic).toDate(),
+      isActive: map['isActive'] ?? true,
+      totalSeats: map['totalSeats'] ?? AppConstants.totalSeats,
     );
   }
 }

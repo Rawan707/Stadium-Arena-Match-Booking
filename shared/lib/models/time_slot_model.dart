@@ -1,30 +1,46 @@
+import '../constants/app_constants.dart';
+
 class TimeSlotModel {
   final String id;
-  final String time;
+  final String name;        // "Evening session"
+  final String startTime;   // "19:00"
+  final String endTime;     // "21:00"
+  final bool isActive;
+  final int totalSeats;
   final List<int> bookedSeats;
 
   TimeSlotModel({
     required this.id,
-    required this.time,
+    required this.name,
+    required this.startTime,
+    required this.endTime,
+    this.isActive = true,
+    this.totalSeats = AppConstants.totalSeats,
     this.bookedSeats = const [],
   });
 
-  int get availableSeats => 47 - bookedSeats.length;
+  String get time => '$startTime - $endTime';
+  int get availableSeats => totalSeats - bookedSeats.length;
 
   Map<String, dynamic> toMap() {
     return {
-      'time': time,
+      'name': name,
+      'startTime': startTime,
+      'endTime': endTime,
+      'isActive': isActive,
+      'totalSeats': totalSeats,
       'bookedSeats': bookedSeats,
     };
   }
 
-  factory TimeSlotModel.fromMap(
-    String id,
-    Map<String, dynamic> map,
-  ) {
+  factory TimeSlotModel.fromMap(String id, Map<String, dynamic> map) {
     return TimeSlotModel(
       id: id,
-      time: map['time'],
+      name: map['name'] ?? '',
+      startTime: map['startTime'] ?? '',
+      endTime: map['endTime'] ?? '',
+      isActive: map['isActive'] ?? true,
+      totalSeats: map['totalSeats'] ?? AppConstants.totalSeats,
       bookedSeats: List<int>.from(map['bookedSeats'] ?? []),
     );
   }

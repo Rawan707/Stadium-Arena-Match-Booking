@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:stadium_shared/stadium_shared.dart';
 
-import '../services/seat_service.dart';
+import '../cubits/seat/seat_cubit.dart';
+import '../cubits/seat/seat_state.dart';
 
-class SeatSelectionScreen extends StatefulWidget {
+class SeatSelectionScreen extends StatelessWidget {
   final String showId;
   final TimeSlotModel slot;
 
@@ -12,23 +14,6 @@ class SeatSelectionScreen extends StatefulWidget {
     required this.showId,
     required this.slot,
   });
-
-  @override
-  State<SeatSelectionScreen> createState() => _SeatSelectionScreenState();
-}
-
-class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
-  final Set<int> _selectedSeats = {};
-
-  // Created once. If this were inside build(), every rebuild would open a new listener.
-  late final Stream<Set<int>> _bookedStream =
-      SeatService().streamBookedSeats(widget.showId, widget.slot.id);
-
-  void _toggleSeat(int seat) {
-    setState(() {
-      if (!_selectedSeats.remove(seat)) _selectedSeats.add(seat);
-    });
-  }
 
   Widget _legendItem(Color color, String label) {
     return Row(
@@ -50,75 +35,72 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.slot.name)),
-      body: StreamBuilder<Set<int>>(
-        stream: _bookedStream,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    return BlocProvider(
+      create: (_) => SeatCubit(showId: showId, slotId: slot.id),   // hena b2a cubit htshtaghal wa tebda2 fetchBookedSeats() wa listen mn el firebase
+      child: Scaffold(
+        appBar: AppBar(title: Text(slot.name, style: const TextStyle(fontWeight: FontWeight.bold))),
+        body: BlocBuilder<SeatCubit, SeatState>(   // BlocBuilder -> widget that rebuilds the UI based on the state of the SeatCubit
+          builder: (context, state) {
+            if (state.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state.errorMessage != null) {
+              return Center(child: Text('Error: ${state.errorMessage}'));
+            }
 
-          final booked = snapshot.data!;
+            final sorted = state.selectedSeats.toList()..sort();  // sort the selected seats in ascending order for display
 
-          // If someone else just booked a seat I had selected, remove it from my selection.
-          _selectedSeats.removeAll(booked);
-          final sorted = _selectedSeats.toList()..sort();
-
-          return Column(
-            children: [
-              Container(
-                margin: const EdgeInsets.only(top: 12),
-                padding:
-                    const EdgeInsets.symmetric(vertical: 8, horizontal: 60),
-                decoration: BoxDecoration(
-                  color: Colors.black12,
-                  borderRadius: BorderRadius.circular(8),
+            return Column(   // stage -> seats -> legend -> continue button
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 8, horizontal: 60),
+                  decoration: BoxDecoration(
+                    color: Colors.black12,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text('STAGE'),
                 ),
-                child: const Text('STAGE'),
-              ),
-              Expanded(
-                child: SeatLayout(
-                  bookedSeats: booked,
-                  selectedSeats: _selectedSeats,
-                  onSeatTap: _toggleSeat,
+                Expanded(
+                  child: SeatLayout(
+                    bookedSeats: state.bookedSeats,
+                    selectedSeats: state.selectedSeats,
+                    onSeatTap: context.read<SeatCubit>().toggleSeat,  // bnb3at toggleSeat bs msh httnafez gher lama customer ye click
+                  ),
                 ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _legendItem(Colors.white, 'Available'),
-                  _legendItem(Colors.green, 'Selected'),
-                  _legendItem(Colors.grey.shade400, 'Booked'),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    Text(
-                      sorted.isEmpty
-                          ? 'No seats selected'
-                          : 'Selected: ${sorted.join(', ')}',
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        // Validation: disabled until at least one seat is selected
-                        onPressed: sorted.isEmpty ? null : () {},
-                        child: Text('Continue (${sorted.length} seats)'),
-                      ),
-                    ),
+                    _legendItem(Colors.white, 'Available'),
+                    _legendItem(Colors.green, 'Selected'),
+                    _legendItem(Colors.grey.shade400, 'Booked'),
                   ],
                 ),
-              ),
-            ],
-          );
-        },
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Text(
+                        sorted.isEmpty
+                            ? 'No seats selected'
+                            : 'Selected: ${sorted.join(', ')}',  // join -> convert list of selected seats to a string with commas
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: sorted.isEmpty ? null : () {},
+                          child: Text('Continue (${sorted.length} seats)'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

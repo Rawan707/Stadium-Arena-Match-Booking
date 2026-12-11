@@ -5,6 +5,9 @@ import 'package:stadium_shared/stadium_shared.dart';
 import '../cubits/seat/seat_cubit.dart';
 import '../cubits/seat/seat_state.dart';
 
+//import '../cubits/booking/booking_cubit.dart';
+import 'booking/booking_confirmation_screen.dart';
+
 class SeatSelectionScreen extends StatelessWidget {
   final String showId;
   final TimeSlotModel slot;
@@ -90,7 +93,26 @@ class SeatSelectionScreen extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: sorted.isEmpty ? null : () {},
+                          onPressed: sorted.isEmpty
+                              ? null
+                              : () {
+                                  // Get the existing SeatCubit
+                                  final seatCubit = context.read<SeatCubit>();
+
+                                  // Pass the existing Cubit to the next screen
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => BlocProvider.value(
+                                        value: seatCubit,
+                                        child: BookingConfirmationScreen(
+                                          showId: showId,
+                                          slot: slot,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
                           child: Text('Continue (${sorted.length} seats)'),
                         ),
                       ),

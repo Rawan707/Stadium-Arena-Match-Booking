@@ -27,7 +27,7 @@ class SeatWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return GestureDetector(    // Use GestureDetector widget to handle taps, we focus on 'onTap' here. If the seat is booked, onTap will be null, making it unclickable.
       // null onTap = booked seat can't be pressed
       onTap: status == SeatStatus.booked ? null : onTap,
       child: Container(
@@ -38,7 +38,7 @@ class SeatWidget extends StatelessWidget {
         ),
         alignment: Alignment.center,
         child: Text(
-          '$number',
+          '$number',    // $ because number is an int, we need to convert it to string
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.bold,

@@ -17,6 +17,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -31,6 +32,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     context.read<AuthCubit>().register(
+      name: _nameController.text.trim(),
       email: _emailController.text.trim(),
       password: _passwordController.text,
     );
@@ -38,6 +40,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
+    _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
@@ -126,6 +129,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
 
                             const SizedBox(height: 32),
+
+                            // Name field
+                            TextFormField(
+                              controller: _nameController,
+                              enabled: !isLoading,
+                              keyboardType: TextInputType.name,
+                              style: const TextStyle(color: Colors.white),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Please enter your name';
+                                }
+                                return null;
+                              },
+                              decoration: _inputDecoration(
+                                label: 'Full Name',
+                                icon: Icons.person_outline,
+                              ),
+                            ),
+
+                            const SizedBox(height: 20),
 
                             // Email field
                             TextFormField(

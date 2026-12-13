@@ -4,7 +4,7 @@ import 'package:stadium_shared/stadium_shared.dart';
 
 import '../utils/date_formatter.dart';
 import '../widgets/show_image.dart';
-import 'time_slot_selection_screen.dart';
+import '../widgets/auth/logout_button.dart';
 
 class ShowDetailsScreen extends StatelessWidget {
   final ShowModel show;
@@ -22,7 +22,11 @@ class ShowDetailsScreen extends StatelessWidget {
         if (snapshot.hasData &&
             (!snapshot.data!.exists || snapshot.data!.data() == null)) {
           return Scaffold(
-            appBar: AppBar(title: Text(show.title)),
+            appBar: AppBar(title: 
+              Text(show.title),
+              actions: const [
+                LogoutButton(),
+              ],),
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -65,8 +69,8 @@ class ShowDetailsScreen extends StatelessWidget {
         final errorBanner = snapshot.hasError
             ? 'Unable to sync live updates: ${snapshot.error}'
             : parseError != null
-                ? 'Unable to parse latest show update: $parseError'
-                : null;
+            ? 'Unable to parse latest show update: $parseError'
+            : null;
 
         return Scaffold(
           appBar: AppBar(
@@ -74,6 +78,7 @@ class ShowDetailsScreen extends StatelessWidget {
               currentShow.title,
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
+            actions: const [LogoutButton()],
           ),
           body: SingleChildScrollView(
             child: Column(
@@ -185,13 +190,10 @@ class ShowDetailsScreen extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: currentShow.isActive
                       ? () {
-                          Navigator.push(
+                          Navigator.pushNamed(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => TimeSlotSelectionScreen(
-                                showId: currentShow.id,
-                              ),
-                            ),
+                            '/time-slots',
+                            arguments: currentShow.id,
                           );
                         }
                       : null,
@@ -222,10 +224,7 @@ class _DetailBadge extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  const _DetailBadge({
-    required this.icon,
-    required this.label,
-  });
+  const _DetailBadge({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {

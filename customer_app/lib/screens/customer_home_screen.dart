@@ -6,7 +6,7 @@ import '../cubits/show/show_cubit.dart';
 import '../cubits/show/show_state.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/show_image.dart';
-import 'show_details_screen.dart';
+import '../widgets/auth/logout_button.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
   const CustomerHomeScreen({super.key});
@@ -39,6 +39,9 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
           'Browse Shows',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: const [
+          LogoutButton(),
+        ],
       ),
       body: Column(
         children: [
@@ -167,11 +170,10 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                       return _ShowCard(
                         show: show,
                         onTap: () {
-                          Navigator.push(
+                          Navigator.pushNamed(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => ShowDetailsScreen(show: show),
-                            ),
+                            '/show-details',
+                            arguments: show,
                           );
                         },
                       );

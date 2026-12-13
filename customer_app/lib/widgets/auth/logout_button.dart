@@ -16,6 +16,10 @@ class LogoutButton extends StatelessWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(SnackBar(content: Text(state.message)));
         }
+
+        if (state is AuthUnauthenticated) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        }
       },
       builder: (context, state) {
         final isLoading = state is AuthLoading;

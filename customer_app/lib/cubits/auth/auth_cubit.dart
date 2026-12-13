@@ -33,6 +33,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   // Register a new customer
   Future<void> register({
+    required String name,
     required String email,
     required String password,
   }) async {
@@ -41,7 +42,7 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthLoading());
 
     try {
-      await _authService.register(email: email, password: password);
+      await _authService.register(name: name, email: email, password: password);
     } on FirebaseAuthException catch (e) {
       if (!isClosed) {
         emit(AuthError(_getErrorMessage(e.code)));

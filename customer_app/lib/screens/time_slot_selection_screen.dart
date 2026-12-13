@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubits/time_slot/time_slot_cubit.dart';
 import '../cubits/time_slot/time_slot_state.dart';
-import 'seat_selection_screen.dart';
+import '../widgets/auth/logout_button.dart';
 
 class TimeSlotSelectionScreen extends StatelessWidget {
   final String showId;
@@ -12,11 +12,20 @@ class TimeSlotSelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(  
+    return BlocProvider(
       create: (_) => TimeSlotCubit(showId: showId),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Choose a Time Slot', style: TextStyle(fontWeight: FontWeight.bold))),
-        body: BlocBuilder<TimeSlotCubit, TimeSlotState>(  // kol ma cubit ye3mel emit, el BlocBuilder rebuilds el UI automatically based on the new state
+        appBar: AppBar(
+          title: const Text(
+            'Choose a Time Slot',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          actions: const [
+            LogoutButton(),
+          ],
+        ),
+        body: BlocBuilder<TimeSlotCubit, TimeSlotState>(
+          // kol ma cubit ye3mel emit, el BlocBuilder rebuilds el UI automatically based on the new state
           builder: (context, state) {
             if (state.isLoading) {
               return const Center(child: CircularProgressIndicator());
@@ -46,14 +55,12 @@ class TimeSlotSelectionScreen extends StatelessWidget {
                           : '${slot.time}  •  ${slot.availableSeats} seats available',
                     ),
                     trailing: const Icon(Icons.chevron_right),
-                    enabled: !soldOut,  // if soldOut, the ListTile will be disabled and unclickable
+                    enabled: !soldOut, // if soldOut, the ListTile will be disabled and unclickable
                     onTap: () {
-                      Navigator.push(
+                      Navigator.pushNamed(
                         context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              SeatSelectionScreen(showId: showId, slot: slot),
-                        ),
+                        '/seats',
+                        arguments: {'showId': showId, 'slot': slot},
                       );
                     },
                   ),

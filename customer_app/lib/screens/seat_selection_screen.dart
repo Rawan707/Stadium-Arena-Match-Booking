@@ -5,8 +5,9 @@ import 'package:stadium_shared/stadium_shared.dart';
 import '../cubits/seat/seat_cubit.dart';
 import '../cubits/seat/seat_state.dart';
 
-//import '../cubits/booking/booking_cubit.dart';
-import 'booking/booking_confirmation_screen.dart';
+import '../widgets/auth/logout_button.dart';
+
+
 
 class SeatSelectionScreen extends StatelessWidget {
   final String showId;
@@ -39,10 +40,19 @@ class SeatSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => SeatCubit(showId: showId, slotId: slot.id),   // hena b2a cubit htshtaghal wa tebda2 fetchBookedSeats() wa listen mn el firebase
+      create: (_) => SeatCubit(showId: showId, slotId: slot.id), // hena b2a cubit htshtaghal wa tebda2 fetchBookedSeats() wa listen mn el firebase
       child: Scaffold(
-        appBar: AppBar(title: Text(slot.name, style: const TextStyle(fontWeight: FontWeight.bold))),
-        body: BlocBuilder<SeatCubit, SeatState>(   // BlocBuilder -> widget that rebuilds the UI based on the state of the SeatCubit
+        appBar: AppBar(
+          title: Text(
+            slot.name,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          actions: const [
+            LogoutButton(),
+          ],
+        ),
+        body: BlocBuilder<SeatCubit, SeatState>(
+          // BlocBuilder -> widget that rebuilds the UI based on the state of the SeatCubit
           builder: (context, state) {
             if (state.isLoading) {
               return const Center(child: CircularProgressIndicator());
@@ -51,14 +61,17 @@ class SeatSelectionScreen extends StatelessWidget {
               return Center(child: Text('Error: ${state.errorMessage}'));
             }
 
-            final sorted = state.selectedSeats.toList()..sort();  // sort the selected seats in ascending order for display
+            final sorted = state.selectedSeats.toList()..sort(); // sort the selected seats in ascending order for display
 
-            return Column(   // stage -> seats -> legend -> continue button
+            return Column(
+              // stage -> seats -> legend -> continue button
               children: [
                 Container(
                   margin: const EdgeInsets.only(top: 12),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 60),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 60,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black12,
                     borderRadius: BorderRadius.circular(8),
@@ -69,7 +82,7 @@ class SeatSelectionScreen extends StatelessWidget {
                   child: SeatLayout(
                     bookedSeats: state.bookedSeats,
                     selectedSeats: state.selectedSeats,
-                    onSeatTap: context.read<SeatCubit>().toggleSeat,  // bnb3at toggleSeat bs msh httnafez gher lama customer ye click
+                    onSeatTap: context.read<SeatCubit>().toggleSeat, // bnb3at toggleSeat bs msh httnafez gher lama customer ye click
                   ),
                 ),
                 Row(
@@ -87,7 +100,7 @@ class SeatSelectionScreen extends StatelessWidget {
                       Text(
                         sorted.isEmpty
                             ? 'No seats selected'
-                            : 'Selected: ${sorted.join(', ')}',  // join -> convert list of selected seats to a string with commas
+                            : 'Selected: ${sorted.join(', ')}', // join -> convert list of selected seats to a string with commas
                       ),
                       const SizedBox(height: 8),
                       SizedBox(
@@ -96,21 +109,16 @@ class SeatSelectionScreen extends StatelessWidget {
                           onPressed: sorted.isEmpty
                               ? null
                               : () {
-                                  // Get the existing SeatCubit
                                   final seatCubit = context.read<SeatCubit>();
 
-                                  // Pass the existing Cubit to the next screen
-                                  Navigator.push(
+                                  Navigator.pushNamed(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (_) => BlocProvider.value(
-                                        value: seatCubit,
-                                        child: BookingConfirmationScreen(
-                                          showId: showId,
-                                          slot: slot,
-                                        ),
-                                      ),
-                                    ),
+                                    '/booking-confirmation',
+                                    arguments: {
+                                      'showId': showId,
+                                      'slot': slot,
+                                      'seatCubit': seatCubit,
+                                    },
                                   );
                                 },
                           child: Text('Continue (${sorted.length} seats)'),

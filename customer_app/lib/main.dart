@@ -1,15 +1,34 @@
 import 'package:customer_app/screens/time_slot_selection_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:stadium_shared/stadium_shared.dart';
 
 import 'firebase_options.dart';
+
+// Services
+import 'services/auth_service.dart';
+
+// Cubits
+import 'cubits/auth/auth_cubit.dart';
+import 'cubits/show/show_cubit.dart';
+import 'cubits/seat/seat_cubit.dart';
+
+// Screens
+import 'screens/auth/auth_gate.dart';
+import 'screens/customer_home_screen.dart';
+import 'screens/show_details_screen.dart';
+import 'screens/time_slot_selection_screen.dart';
+import 'screens/seat_selection_screen.dart';
+import 'screens/booking/booking_confirmation_screen.dart';
+
+//theme
+import '/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const MyApp());
 }
@@ -19,14 +38,73 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Stadium Arena Booking',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 10, 38, 180)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => AuthCubit(AuthService())),
+        BlocProvider(create: (_) => ShowCubit()),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Stadium Arena Booking',
+
+        theme: AppTheme.lightTheme,
+
+        home: const AuthGate(authenticatedScreen: CustomerHomeScreen()),
+
+        onGenerateRoute: (settings) {
+          switch (settings.name) {
+            case '/home':
+              return MaterialPageRoute(
+                builder: (_) =>
+                    const AuthGate(authenticatedScreen: CustomerHomeScreen()),
+              );
+
+            case '/show-details':
+              final show = settings.arguments as ShowModel;
+
+              return MaterialPageRoute(
+                builder: (_) => ShowDetailsScreen(show: show),
+              );
+
+            case '/time-slots':
+              final showId = settings.arguments as String;
+
+              return MaterialPageRoute(
+                builder: (_) => TimeSlotSelectionScreen(showId: showId),
+              );
+
+            case '/seats':
+              final args = settings.arguments as Map;
+
+              final showId = args['showId'] as String;
+              final slot = args['slot'] as TimeSlotModel;
+
+              return MaterialPageRoute(
+                builder: (_) => SeatSelectionScreen(showId: showId, slot: slot),
+              );
+
+            case '/booking-confirmation':
+              final args = settings.arguments as Map;
+
+              final showId = args['showId'] as String;
+              final slot = args['slot'] as TimeSlotModel;
+              final seatCubit = args['seatCubit'] as SeatCubit;
+
+              return MaterialPageRoute(
+                builder: (_) => BlocProvider.value(
+                  value: seatCubit,
+                  child: BookingConfirmationScreen(showId: showId, slot: slot),
+                ),
+              );
+
+            default:
+              return MaterialPageRoute(
+                builder: (_) =>
+                    const Scaffold(body: Center(child: Text('Page not found'))),
+              );
+          }
+        },
       ),
-      // TEMPORARY: only for testing my seat UI.
-      home: const TimeSlotSelectionScreen(showId: 'h348Fmp7EP8pdBhpoxzy'),
     );
   }
 }

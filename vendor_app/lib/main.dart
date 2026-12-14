@@ -1,28 +1,46 @@
+
+import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'firebase_options.dart';
-import 'pages/dashboard_page.dart';
-import 'services/notification_service.dart';
+import 'core/theme/app_theme.dart';
+import 'core/navigation/vendor_home_page.dart';
+import 'features/shows/data/show_repository.dart';
+import 'features/shows/logic/show_cubit.dart';
+import 'features/notifications/data/notification_repository.dart';
+import 'features/notifications/logic/notification_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await NotificationService.instance.init();
-  runApp(const MyApp());
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  runApp(const VendorApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class VendorApp extends StatelessWidget {
+  const VendorApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Vendor App',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => ShowCubit(ShowRepository())..loadShows(),
+        ),
+        BlocProvider(
+          create: (_) => NotificationCubit(NotificationRepository()),
+        ),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Stadium Arena Vendor',
+        theme: AppTheme.lightTheme,
+        home: const VendorHomePage(),
       ),
-      home: const DashboardPage(),
     );
   }
 }

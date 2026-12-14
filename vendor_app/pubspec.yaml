@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.14.0
+  sdk: ^3.13.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -42,7 +42,10 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
   cloud_firestore: ^7.2.0
-  flutter_local_notifications: ^23.0.4
+  flutter_bloc: ^9.1.2
+  equatable: ^3.0.0
+  firebase_storage: ^14.1.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

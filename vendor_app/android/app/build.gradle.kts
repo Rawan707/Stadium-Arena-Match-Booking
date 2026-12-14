@@ -9,11 +9,10 @@ plugins {
 
 android {
     namespace = "com.example.vendor_app"
-    compileSdk = 37                       // 1) كانت flutter.compileSdkVersion
-    ndkVersion = "30.0.16248370"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -50,9 +49,4 @@ kotlin {
 
 flutter {
     source = "../.."
-}
-
-
-dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

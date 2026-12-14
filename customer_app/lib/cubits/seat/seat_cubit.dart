@@ -1,18 +1,50 @@
 import 'dart:async';     // to deal with streams and subscriptions
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import './seat_state.dart';
+import '../../services/show_service.dart';
 
 class SeatCubit extends Cubit<SeatState> {
   final String showId;
   final String slotId;
-  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _seatSubscription;   // 3shan a listen le kol eh database updates
+  final ShowService _service = ShowService();
+  StreamSubscription<Set<int>>? _seatSubscription;   // 3shan a listen le kol eh database updates
 
   SeatCubit({required this.showId, required this.slotId})
       : super(const SeatState(isLoading: true)) {    // initial state is loading true 3shan lma yeb2a first time open the screen yeb2a loading
     fetchBookedSeats();   // called without clicking or anything
   }
 
+  void fetchBookedSeats() {
+    emit(state.copyWith(isLoading: true));
+    _seatSubscription?.cancel();
+    _seatSubscription = _service.watchBookedSeats(showId, slotId).listen(
+      (booked) {
+        emit(state.copyWith(
+          isLoading: false,
+          bookedSeats: booked,
+          selectedSeats: {...state.selectedSeats}..removeAll(booked),
+        ));
+      },
+      onError: (error) {
+        emit(state.copyWith(isLoading: false, errorMessage: error.toString()));
+      },
+    );
+  }
+
+  void toggleSeat(int seat) {
+    if (state.bookedSeats.contains(seat)) return;
+    final selected = {...state.selectedSeats};
+    if (!selected.remove(seat)) selected.add(seat);
+    emit(state.copyWith(selectedSeats: selected));
+  }
+
+  @override
+  Future<void> close() {
+    _seatSubscription?.cancel();
+    return super.close();
+  }
+  
+  /*
   void fetchBookedSeats() {
     emit(state.copyWith(isLoading: true));   // emit -> btb3at state gdeda
     try {
@@ -53,5 +85,5 @@ class SeatCubit extends Cubit<SeatState> {
   Future<void> close() {
     _seatSubscription?.cancel();   // lama customer ye2fel el screen bn3mel unsubscribe
     return super.close();
-  }
+  }*/
 }

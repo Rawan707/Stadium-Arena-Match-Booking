@@ -25,6 +25,9 @@ import 'screens/booking/booking_confirmation_screen.dart';
 //theme
 import '/theme/app_theme.dart';
 
+// fonts
+import 'package:google_fonts/google_fonts.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -47,8 +50,11 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'Stadium Arena Booking',
 
-        theme: AppTheme.lightTheme,
-
+        theme: AppTheme.lightTheme.copyWith(
+          textTheme: GoogleFonts.poppinsTextTheme(
+            AppTheme.lightTheme.textTheme,
+          ),
+        ),
         home: const AuthGate(authenticatedScreen: CustomerHomeScreen()),
 
         onGenerateRoute: (settings) {
@@ -67,10 +73,14 @@ class MyApp extends StatelessWidget {
               );
 
             case '/time-slots':
-              final showId = settings.arguments as String;
+              final args = settings.arguments as Map;
+
+              final showId = args['showId'] as String;
+              final showName = args['showName'] as String;
 
               return MaterialPageRoute(
-                builder: (_) => TimeSlotSelectionScreen(showId: showId),
+                builder: (_) =>
+                    TimeSlotSelectionScreen(showId: showId, showName: showName),
               );
 
             case '/seats':
@@ -78,9 +88,10 @@ class MyApp extends StatelessWidget {
 
               final showId = args['showId'] as String;
               final slot = args['slot'] as TimeSlotModel;
+              final showName = args['showName'] as String;
 
               return MaterialPageRoute(
-                builder: (_) => SeatSelectionScreen(showId: showId, slot: slot),
+                builder: (_) => SeatSelectionScreen(showId: showId, showName: showName, slot: slot),
               );
 
             case '/booking-confirmation':
@@ -89,11 +100,12 @@ class MyApp extends StatelessWidget {
               final showId = args['showId'] as String;
               final slot = args['slot'] as TimeSlotModel;
               final seatCubit = args['seatCubit'] as SeatCubit;
+              final showName = args['showName'] as String;
 
               return MaterialPageRoute(
                 builder: (_) => BlocProvider.value(
                   value: seatCubit,
-                  child: BookingConfirmationScreen(showId: showId, slot: slot),
+                  child: BookingConfirmationScreen(showId: showId, slot: slot, showName: showName),
                 ),
               );
 

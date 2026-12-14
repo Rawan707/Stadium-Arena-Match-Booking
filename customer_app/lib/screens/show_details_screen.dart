@@ -193,7 +193,10 @@ class ShowDetailsScreen extends StatelessWidget {
                           Navigator.pushNamed(
                             context,
                             '/time-slots',
-                            arguments: currentShow.id,
+                            arguments: {
+                            'showId': currentShow.id,
+                            'showName': currentShow.title,
+                             },
                           );
                         }
                       : null,

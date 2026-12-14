@@ -11,12 +11,14 @@ import '../widgets/auth/logout_button.dart';
 
 class SeatSelectionScreen extends StatelessWidget {
   final String showId;
+  final String showName;
   final TimeSlotModel slot;
 
   const SeatSelectionScreen({
     super.key,
     required this.showId,
     required this.slot,
+    required this.showName,
   });
 
   Widget _legendItem(Color color, String label) {
@@ -118,6 +120,7 @@ class SeatSelectionScreen extends StatelessWidget {
                                       'showId': showId,
                                       'slot': slot,
                                       'seatCubit': seatCubit,
+                                      'showName': showName,
                                     },
                                   );
                                 },

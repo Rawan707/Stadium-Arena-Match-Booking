@@ -11,23 +11,28 @@ import '../../services/booking_service.dart';
 
 class BookingConfirmationScreen extends StatelessWidget {
   final String showId;
+  final String showName;
   final TimeSlotModel slot;
 
   const BookingConfirmationScreen({
     super.key,
     required this.showId,
+    required this.showName,
     required this.slot,
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => BookingCubit(
-        bookingService: BookingService(),
-      ),
+      create: (_) => BookingCubit(bookingService: BookingService()),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Confirm Booking'),
+          title: const Text(
+            'Confirm Booking',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          elevation: 0,
+          centerTitle: true,
         ),
 
         body: BlocConsumer<BookingCubit, BookingState>(
@@ -38,6 +43,9 @@ class BookingConfirmationScreen extends StatelessWidget {
                 barrierDismissible: false,
                 builder: (dialogContext) {
                   return AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     title: const Text('Booking Successful!'),
                     content: Text(
                       'Your booking has been confirmed.\n'
@@ -70,69 +78,187 @@ class BookingConfirmationScreen extends StatelessWidget {
           builder: (context, bookingState) {
             return BlocBuilder<SeatCubit, SeatState>(
               builder: (context, seatState) {
-                final selectedSeats =
-                    seatState.selectedSeats.toList()..sort();
+                final selectedSeats = seatState.selectedSeats.toList()..sort();
 
                 final isLoading = bookingState is BookingLoading;
                 final isSuccess = bookingState is BookingSuccess;
 
                 return Padding(
                   padding: const EdgeInsets.all(20),
-
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Booking Summary',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                      // Scrollable content
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Almost there!',
+                                style: TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'Review your booking details before confirming.',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              const SizedBox(height: 25),
+
+                              Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(18),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Show Details',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 15),
+                                      Row(
+                                        children: [
+                                          const Icon(Icons.movie_outlined),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              showName,
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Row(
+                                        children: [
+                                          const Icon(Icons.access_time),
+                                          const SizedBox(width: 10),
+                                          Expanded(child: Text(slot.name)),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.calendar_today_outlined,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(child: Text(slot.time)),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 22),
+                              const SizedBox(height: 22),
+
+                              const Text(
+                                'Selected Seats',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 15),
+
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(18),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Wrap(
+                                      spacing: 10,
+                                      runSpacing: 10,
+                                      children: selectedSeats.map((seat) {
+                                        return Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 15,
+                                            vertical: 9,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                            border: Border.all(),
+                                          ),
+                                          child: Text(
+                                            seat.toString(),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ),
+                                    const SizedBox(height: 18),
+                                    const Divider(),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      children: [
+                                        const Text(
+                                          'Total Seats',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        Text(
+                                          '${selectedSeats.length}',
+                                          style: const TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
 
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
 
-                      Text('Show ID: $showId'),
-
-                      const SizedBox(height: 10),
-
-                      Text('Session: ${slot.name}'),
-
-                      Text('Time: ${slot.time}'),
-
-                      const SizedBox(height: 20),
-
-                      const Text(
-                        'Selected Seats',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      Text(
-                        selectedSeats.isEmpty
-                            ? 'No seats selected'
-                            : selectedSeats.join(', '),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      Text(
-                        'Total Seats: ${selectedSeats.length}',
-                      ),
-
-                      const Spacer(),
-
+                      // Confirm Button - outside the scrollable content
                       SizedBox(
                         width: double.infinity,
+                        height: 55,
                         child: ElevatedButton(
-                          onPressed: selectedSeats.isEmpty ||
-                                  isLoading ||
-                                  isSuccess
+                          style: ElevatedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            elevation: 0,
+                          ),
+                          onPressed: isLoading || isSuccess
                               ? null
                               : () {
+                                  debugPrint('BUTTON PRESSED');
+                                  debugPrint('Selected seats: $selectedSeats');
+
                                   final userId =
                                       FirebaseAuth.instance.currentUser?.uid;
 
@@ -148,16 +274,40 @@ class BookingConfirmationScreen extends StatelessWidget {
                                   }
 
                                   context.read<BookingCubit>().confirmBooking(
-                                        userId: userId,
-                                        showId: showId,
-                                        slotId: slot.id,
-                                        selectedSeats: selectedSeats,
-                                      );
+                                    userId: userId,
+                                    showId: showId,
+                                    slotId: slot.id,
+                                    selectedSeats: selectedSeats,
+                                  );
                                 },
-
                           child: isLoading
-                              ? const CircularProgressIndicator()
-                              : const Text('Confirm Booking'),
+                              ? const SizedBox(
+                                  height: 23,
+                                  width: 23,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                              : const Text(
+                                  'Confirm Booking',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      Center(
+                        child: Text(
+                          'Please review your seats before confirming.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade500,
+                          ),
                         ),
                       ),
                     ],

@@ -7,8 +7,9 @@ import '../widgets/auth/logout_button.dart';
 
 class TimeSlotSelectionScreen extends StatelessWidget {
   final String showId;
+  final String showName;
 
-  const TimeSlotSelectionScreen({super.key, required this.showId});
+  const TimeSlotSelectionScreen({super.key, required this.showId, required this.showName,});
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +61,7 @@ class TimeSlotSelectionScreen extends StatelessWidget {
                       Navigator.pushNamed(
                         context,
                         '/seats',
-                        arguments: {'showId': showId, 'slot': slot},
+                        arguments: {'showId': showId, 'slot': slot, 'showName': showName},
                       );
                     },
                   ),
